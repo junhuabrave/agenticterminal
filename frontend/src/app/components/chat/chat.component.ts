@@ -292,8 +292,11 @@ export class ChatComponent implements OnInit, AfterViewChecked {
     });
   }
 
-  onEnterKey(event: KeyboardEvent) {
-    if (event.key === 'Enter' && !event.shiftKey) {
+  // Angular types $event from the (keydown.enter) pseudo-event as a plain
+  // Event, so narrow it here rather than declaring KeyboardEvent up front.
+  onEnterKey(event: Event) {
+    const keyEvent = event as KeyboardEvent;
+    if (!keyEvent.shiftKey) {
       event.preventDefault();
       this.sendMessage();
     }
