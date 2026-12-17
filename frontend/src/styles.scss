@@ -1,0 +1,92 @@
+/* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.mat-typography {
+  font-family: 'Roboto', sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Custom button styles */
+.mat-mdc-raised-button {
+  border-radius: 8px;
+}
+
+.mat-mdc-fab {
+  border-radius: 50%;
+}
+
+/* Card styles */
+.mat-mdc-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Form field styles */
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+/* Animation for smooth transitions */
+* {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Loading spinner styles */
+.mat-mdc-progress-spinner {
+  margin: 0 auto;
+}
+
+/* Custom chip styles */
+.mat-mdc-chip {
+  border-radius: 16px;
+}
+
+/* Expansion panel styles */
+.mat-expansion-panel {
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.mat-expansion-panel-header {
+  border-radius: 8px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .documents-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .message-content {
+    max-width: 85% !important;
+  }
+  
+  .header-content {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+
+
+
+
