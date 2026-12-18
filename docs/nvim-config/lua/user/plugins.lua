@@ -46,6 +46,15 @@ local plugins = {
           show_on_dirs = true,
           show_on_open_dirs = true,
         },
+        actions = {
+          open_file = {
+            -- With more than one code window open, nvim-tree otherwise overlays
+            -- a letter on each and waits for you to pick one. Open in the last
+            -- used window instead. Terminals, help and quickfix are already
+            -- excluded by default, so files never land in the Claude panel.
+            window_picker = { enable = false },
+          },
+        },
       })
     end
   },

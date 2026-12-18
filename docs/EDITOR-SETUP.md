@@ -22,9 +22,10 @@ AI-written line visible where you are already looking.
 4. [Where everything lives](#4-where-everything-lives)
 5. [What each plugin does](#5-what-each-plugin-does)
 6. [Keyboard reference](#6-keyboard-reference)
-7. [The working loop](#7-the-working-loop)
-8. [Running code](#8-running-code)
-9. [Troubleshooting](#9-troubleshooting)
+7. [Working with more than one file](#7-working-with-more-than-one-file)
+8. [The working loop](#8-the-working-loop)
+9. [Running code](#9-running-code)
+10. [Troubleshooting](#10-troubleshooting)
 
 ---
 
@@ -276,13 +277,25 @@ vertical split, `Esc` cancels.
 | `Space e f` | Jump focus into it |
 | `C` | **Show only changed files** |
 | `]c` / `[c` | Next / previous changed file |
-| `Enter` | Open file, or expand folder |
+| `Enter` | Open file in the current window, or expand folder |
+| `Ctrl-v` | Open in a **vertical split** (side by side) |
+| `Ctrl-x` | Open in a horizontal split (above/below) |
+| `Ctrl-t` | Open in a new tab |
 | `a` | Create (end with `/` for a folder) |
 | `r` / `d` | Rename / delete |
 | `f` / `F` | Filter by name / clear filter |
 | `H` | Show or hide dotfiles |
 | `R` | Refresh if git status looks stale |
 | `g?` | Help |
+
+The tree also tracks you: `update_focused_file` is on, so opening it always
+highlights and scrolls to the file you are currently editing.
+
+`window_picker` is **disabled** in this config. By default, with two or more
+code windows open, nvim-tree overlays a letter on each and waits for you to pick
+one. Terminals, help and quickfix are excluded by default — so the Claude panel
+was never a candidate — which makes "open in the last used window" the safe and
+less interruptive behaviour.
 
 ### Windows
 
@@ -331,7 +344,56 @@ vertical split, `Esc` cancels.
 
 ---
 
-## 7. The working loop
+## 7. Working with more than one file
+
+### Buffers, windows, tabs
+
+- **Buffers** — files loaded in memory. You can have dozens.
+- **Windows** — viewports onto buffers (what splits create).
+- **Tabs** — collections of windows.
+
+Opening a second file does **not** close the first. It stays loaded, just
+hidden. That is why a file sometimes seems to vanish, then reappear.
+
+| Keys | Does |
+|---|---|
+| `Space f b` | **List open buffers and jump between them** |
+| `Ctrl-^` | Toggle between the last two buffers |
+| `:ls` | Text list of everything open |
+| `:bn` / `:bp` | Next / previous buffer |
+| `:bd` | Close the current buffer for real |
+
+### One file at a time is a fine way to work
+
+Especially while learning. But buffers accumulate whether you intend it or not
+— `Space g d`, opening something from the tree, `Space g p`, jumping from a
+search result all load one. So "always one file" is a habit, not something you
+can enforce. Learn two keys for when reality intrudes: `Space f b` to see what
+is open, `:bd` to close it.
+
+There is deliberately **no tab strip** in this config. lualine runs with its
+defaults, which show no buffer list. If you are working one file at a time, a
+strip of tabs is clutter showing buffers you did not want anyway. Add
+`bufferline.nvim` only if you find yourself genuinely juggling files.
+
+### Splits, and the screen budget
+
+`Ctrl-v` from the tree opens a file beside the current one. Useful when
+comparing two files — `main.py` against `chat.service.ts`, say — then
+`Space w c` closes the split.
+
+Be aware of the arithmetic. In a tiled layout (terminal on half the display,
+Chrome on the other, Claude panel inside the terminal half), nvim gets roughly
+80 columns. One vertical split halves that to ~35 each, narrower than many
+lines in this codebase, so everything wraps or scrolls sideways.
+
+**`Space m`** is the escape hatch: it maximizes the current pane temporarily so
+you can read one file full-width without closing the other. Press again to
+restore.
+
+---
+
+## 8. The working loop
 
 ```
 you ask → file written → buffer reloads ≤1s → gutter mark appears
@@ -365,7 +427,7 @@ external edit is never silent.
 
 ---
 
-## 8. Running code
+## 9. Running code
 
 **Short-lived scripts: run them from nvim.** `:!python3 script.py` prints output
 and waits for `Enter`. `:terminal` opens a real shell in a buffer — `Ctrl-\`
@@ -399,7 +461,7 @@ scrolls.
 
 ---
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
