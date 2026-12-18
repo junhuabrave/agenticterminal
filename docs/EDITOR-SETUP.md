@@ -24,8 +24,9 @@ AI-written line visible where you are already looking.
 6. [Keyboard reference](#6-keyboard-reference)
 7. [Working with more than one file](#7-working-with-more-than-one-file)
 8. [The working loop](#8-the-working-loop)
-9. [Running code](#9-running-code)
-10. [Troubleshooting](#10-troubleshooting)
+9. [Reading history](#9-reading-history)
+10. [Running code](#10-running-code)
+11. [Troubleshooting](#11-troubleshooting)
 
 ---
 
@@ -275,6 +276,8 @@ already accepted into the index.
 | `Space f g` | Search file contents across the project |
 | `Space f b` | Switch between open files |
 | `Space f h` | Search nvim's help |
+| `Space f c` | **Search commit messages**, diff previewed beside |
+| `Space f C` | Same, but only commits touching the current file |
 
 Inside a picker: `Ctrl-j` / `Ctrl-k` move, `Enter` opens, `Ctrl-v` opens in a
 vertical split, `Esc` cancels.
@@ -486,7 +489,61 @@ external edit is never silent.
 
 ---
 
-## 9. Running code
+## 9. Reading history
+
+Four ways, from best-for-reading to best-for-searching.
+
+| Keys | Shows |
+|---|---|
+| `Space g a` | **Repo history** — commit list plus full diffs, side by side |
+| `Space g h` | History of the current file only |
+| `Space f c` | Fuzzy-search commit messages, diff previewed |
+| `Space f C` | Same, scoped to the current file |
+
+`Space g a` is the one to reach for. Inside it: `j`/`k` through commits, `Enter`
+to open one, `Tab` between files in that commit, `Space g q` to close.
+
+`Space f c` is better when you half-remember a commit message and want to find
+it by typing a few words.
+
+From a terminal, `git log --oneline --graph` and `git log -p <file>` cover the
+same ground.
+
+### Publishing to GitHub
+
+A remote makes history far easier to read — the commits page, per-line blame
+and permalinks all beat terminal output. With the `gh` CLI authenticated:
+
+```sh
+gh repo create <name> --private --source=. --remote=origin --push
+```
+
+**Prefer `--private`.** You can make a repository public later; you cannot
+reliably un-publish something once it has been fetched or indexed.
+
+**Audit before the first push.** Everything in every commit becomes visible,
+including files you deleted later — removing a secret in a subsequent commit
+does not remove it from history.
+
+```sh
+# Is an environment file tracked?
+git ls-files | grep -E '\.env$'
+
+# Scan the whole history for secret-shaped strings
+git log --all -p | grep -niE \
+  "sk-[a-zA-Z0-9]{20}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20}|BEGIN.*PRIVATE KEY"
+
+# Exactly what would be published
+git ls-files
+```
+
+This repository passes all three: `.env` is gitignored, and the only
+`OPENAI_API_KEY` references are the placeholder in `backend/env_example.txt`
+and `os.getenv` reads in `backend/main.py`.
+
+---
+
+## 10. Running code
 
 **Short-lived scripts: run them from nvim.** `:!python3 script.py` prints output
 and waits for `Enter`. `:terminal` opens a real shell in a buffer — `Ctrl-\`
@@ -520,7 +577,7 @@ scrolls.
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|

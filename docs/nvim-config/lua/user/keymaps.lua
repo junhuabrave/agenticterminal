@@ -33,6 +33,12 @@ keymap("n", "<leader>fg", "<cmd>Telescope live_grep<CR>", opts)
 keymap("n", "<leader>fb", "<cmd>Telescope buffers<CR>", opts)
 keymap("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", opts)
 
+-- Search history by commit message, with the diff previewed beside it.
+-- <leader>fc  every commit in the repo
+-- <leader>fC  commits touching the current file only
+keymap("n", "<leader>fc", "<cmd>Telescope git_commits<CR>", opts)
+keymap("n", "<leader>fC", "<cmd>Telescope git_bcommits<CR>", opts)
+
 -- Navigate between open splits (Ctrl + h/j/k/l)
 keymap("n", "<C-h>", "<C-w>h", opts)
 keymap("n", "<C-j>", "<C-w>j", opts)
