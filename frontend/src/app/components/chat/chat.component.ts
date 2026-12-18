@@ -149,6 +149,10 @@ import { ChatMessage, ChatResponse } from '../../models/chat.models';
       background-color: #f5f5f5;
       color: #333;
     }
+
+    .message.assistant .message-text {
+      font-weight: 600;
+    }
     
     .message-header {
       display: flex;
