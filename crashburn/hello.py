@@ -5,16 +5,9 @@ Or:      source crashburn/.venv/bin/activate && python hello.py
 
 Edit anything here freely. That is the point of this directory.
 """
-
 import sys
 from pathlib import Path
 from collections import OrderedDict 
-
-
-
-
-
-
 
 def describe_environment() -> None:
     """Print enough to confirm which interpreter is actually running."""
@@ -28,10 +21,12 @@ def main() -> None:
     describe_environment()
     print()
     print("Environment works. Start writing.")
-    od = OrderedDict([('',1),('',2)])
-    od.
-    
-
+    od: OrderedDict[str, int] = OrderedDict([("c",1), ("a",2)])
+    print(od)
+    od["b"] = 3
+    print(od)
+    od['a'] = 4
+    print(od)
 
 if __name__ == "__main__":
     main()
