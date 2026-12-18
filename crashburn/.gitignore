@@ -1,0 +1,11 @@
+# The virtualenv is machine-specific — recreate it, don't commit it
+.venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Scratch output: anything named scratch_* or tmp_* stays local
+scratch_*
+tmp_*
+*.log

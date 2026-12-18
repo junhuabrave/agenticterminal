@@ -69,14 +69,42 @@ local plugins = {
     config = function()
       require("nvim-treesitter.configs").setup({
         ensure_installed = {
+          -- markdown and markdown_inline are deliberately absent: Neovim 0.12
+          -- ships its own, and the master-branch versions conflict with it,
+          -- throwing "attempt to call method 'range'" on every markdown buffer.
           "python", "typescript", "javascript", "html", "scss", "css",
-          "json", "yaml", "lua", "markdown", "markdown_inline", "bash",
+          "json", "yaml", "lua", "bash",
         },
-        auto_install = true,
+        -- Off deliberately: with it on, opening a markdown file silently
+        -- reinstalls the conflicting parser excluded above.
+        auto_install = false,
         highlight = { enable = true },
         indent = { enable = true },
       })
     end
+  },
+
+  -- Completion that fires on word characters.
+  -- Neovim's built-in vim.lsp.completion only autotriggers on the server's
+  -- triggerCharacters -- for pyright that is . [ " ' -- so typing letters never
+  -- asks the server. This does, which is what makes completion feel automatic.
+  {
+    "saghen/blink.cmp",
+    version = "1.*",
+    opts = {
+      -- "default" accepts with <C-y> only, which is traditional vim but not what
+      -- anyone reaches for. super-tab makes Tab accept, and falls back to a
+      -- normal indent when the menu is closed.
+      keymap = { preset = "super-tab" },
+      completion = {
+        -- Open as soon as you start typing a word, not just after a dot.
+        trigger = { show_on_keyword = true },
+        documentation = { auto_show = true, auto_show_delay_ms = 200 },
+        list = { selection = { preselect = false, auto_insert = false } },
+      },
+      sources = { default = { "lsp", "path", "buffer" } },
+      fuzzy = { implementation = "prefer_rust_with_warning" },
+    },
   },
 
   -- Shows which keys are available after you press leader, so the bindings

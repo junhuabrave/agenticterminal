@@ -70,12 +70,17 @@ the rest is lookup.
 
 ```sh
 brew install neovim git ripgrep node
+npm install -g pyright
 ```
 
 `ripgrep` powers Telescope's content search. Without it, `<leader>fg` silently
 finds nothing — no error, just empty results.
 
-Requires Neovim **0.9+** (developed against 0.12.3). Check with `nvim --version`.
+`pyright` is the Python language server behind autocomplete, go-to-definition
+and inline type errors. It must be on `PATH` as `pyright-langserver`.
+
+Requires Neovim **0.11+** for the built-in LSP client (developed against
+0.12.3). Check with `nvim --version`.
 
 ### Install the config
 
@@ -93,7 +98,7 @@ That gives you:
 ~/.config/nvim/
 ├── init.lua
 ├── lazy-lock.json
-└── lua/user/{options,keymaps,plugins}.lua
+└── lua/user/{options,keymaps,plugins,lsp}.lua
 ```
 
 ### First launch
@@ -166,7 +171,8 @@ Four hand-written files. Plugin source is downloaded, never edited.
 └── lua/user/
     ├── options.lua                editor settings, auto-reload wiring
     ├── keymaps.lua                global shortcuts
-    └── plugins.lua                plugin list + each plugin's config
+    ├── plugins.lua                plugin list + each plugin's config
+    └── lsp.lua                    language servers, diagnostics, LSP keys
 
 ~/.local/share/nvim/lazy/         ← DOWNLOADED. Never edit, safe to delete.
 └── <one directory per plugin>
@@ -206,7 +212,11 @@ gitsigns never attached to** — a terminal, a help page, the tree.
 | **lualine.nvim** | Status line | Shows branch and `+/~/-` counts from its defaults, once the directory is a git repo. |
 | **catppuccin** | Colour scheme | Sets the palette the gutter marks and diff colours draw from. |
 | **claude-code.nvim** | Claude panel | Toggles Claude in a split. A terminal wrapper — *not* a diff tool, which is why everything above is needed alongside it. |
+| **blink.cmp** | Completion menu | Fires on **any word character**. Neovim's built-in `vim.lsp.completion` only autotriggers on the server's `triggerCharacters` — for pyright that is `.` `[` `"` `'` — so typing letters never asked the server. This does. |
 | **plenary.nvim**<br>**nvim-web-devicons** | Dependencies | Shared Lua utilities and file-type icons. Never configured directly. |
+
+Language server support needs **no plugin**: Neovim 0.11+ ships its own LSP
+client, configured in `lsp.lua` via `vim.lsp.config` and `vim.lsp.enable`.
 
 ---
 
@@ -326,6 +336,55 @@ less interruptive behaviour.
 | `j` / `k` then `Enter` | Navigate the file list, open one |
 | `Tab` / `Shift-Tab` | Next / previous changed file |
 | `Space b` | Hide the file panel for a wider diff |
+
+### Code intelligence (Python)
+
+Provided by pyright through Neovim's built-in LSP client. Buffer-local, so these
+only exist where a language server attached.
+
+| Keys | Does |
+|---|---|
+| `K` | **Show documentation** for the symbol under the cursor |
+| `gd` | Go to definition |
+| `gr` | Find references |
+| `]d` / `[d` | Next / previous problem |
+| `Space d d` | Show the problem under the cursor |
+| `Space r n` | Rename the symbol everywhere |
+| `Space c a` | Code actions |
+
+> ⚠ `gd` is go-to-definition **inside a Python buffer**. `Space g d` (Diffview)
+> is a separate, global binding and is unaffected.
+
+Type errors appear inline at the end of the line with a `●` marker.
+
+### Autocomplete
+
+The menu opens on **any word character** — no need to wait for a dot.
+
+| Keys | Does |
+|---|---|
+| `Ctrl-n` / `Ctrl-p` | Move down / up the list |
+| `Tab` | **Accept** the highlighted item |
+| `Ctrl-y` | Accept (works in every preset) |
+| `Ctrl-e` | Dismiss the menu |
+| `Ctrl-space` | Force the menu open |
+| `Ctrl-f` / `Ctrl-b` | Scroll the documentation panel |
+
+Nothing is pre-highlighted (`preselect = false`), so the sequence is: type,
+`Ctrl-n` to the item you want, then `Tab`. Documentation auto-shows beside the
+menu after 200 ms.
+
+**Three traps worth knowing**, all hit while setting this up:
+
+1. **`Tab` and `Enter` do nothing in blink's `default` preset** — it accepts
+   with `Ctrl-y` only. This config uses `super-tab` so `Tab` works, falling back
+   to a normal indent when the menu is closed.
+2. **Never run two completion engines.** Enabling `vim.lsp.completion` *and*
+   blink.cmp makes them compete, and the built-in one wins by inserting its
+   first item unprompted. `lsp.lua` deliberately does not enable it.
+3. **`completeopt` must include `noselect,noinsert`.** Without them Neovim
+   selects *and inserts* the first match the instant the popup opens — so typing
+   a quote appends whatever the server listed first (`False`, in practice).
 
 ### Vim essentials
 
@@ -473,6 +532,10 @@ scrolls.
 | Changes do not appear | Unsaved edits in that buffer — nvim will not clobber your work, it prompts instead |
 | No plugins at all | The lazy.nvim clone failed. It now raises an explicit error rather than failing silently |
 | Diffview looks broken | You quit it with `:q` instead of `Space g q`. `:tabonly` then reopen |
+| No autocomplete | pyright missing. `npm install -g pyright`, then `:lua print(#vim.lsp.get_clients({bufnr=0}))` should print `1` |
+| Completion inserts a word unasked | `completeopt` is missing `noselect,noinsert`, or two completion engines are running |
+| Imports flagged as missing | pyright resolved the wrong root. Add a `pyrightconfig.json` naming the virtualenv, as `crashburn/` does |
+| `E5108` after a plugin update | Files were deleted or replaced beneath a running session. Restart — `:messages` has the traceback if it persists |
 
 ### A bug worth knowing about
 

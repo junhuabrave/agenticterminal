@@ -1,7 +1,7 @@
 # RAG Chat Application
-
+abc
 A modern web application that combines Angular frontend with FastAPI backend, using OpenAI 4o, LangChain, and Redis to provide Retrieval Augmented Generation (RAG) capabilities.
-
+def
 ## Features
 
 - 🤖 **AI-Powered Chat**: Uses OpenAI 4o for intelligent responses

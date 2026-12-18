@@ -18,6 +18,11 @@ opt.clipboard:append("unnamedplus")
 -- as gitsigns adds and removes change marks.
 opt.signcolumn = "yes"
 
+-- Completion must never choose for you. Without noselect/noinsert, Neovim
+-- selects and inserts the first match the instant the popup opens, so typing a
+-- quote would silently append whatever the language server listed first.
+opt.completeopt = { "menu", "menuone", "noselect", "noinsert", "popup" }
+
 -- CursorHold drives both the external-reload check and gitsigns' inline blame.
 -- The 4000ms default makes both feel laggy; 300ms makes them feel immediate.
 opt.updatetime = 300
