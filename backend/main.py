@@ -8,7 +8,7 @@ import json
 import os
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 import redis
 from dotenv import load_dotenv
@@ -79,9 +79,14 @@ class ChatResponse(BaseModel):
 # Clients
 # ---------------------------------------------------------------------------
 
-redis_client = redis.from_url(REDIS_URL, decode_responses=True)
+# redis 5.0.1 annotates from_url as "-> None" despite returning a client, and
+# types several commands as possibly awaitable. Casting corrects that upstream
+# mistake here rather than scattering ignores at each call site.
+redis_client = cast(redis.Redis, redis.Redis.from_url(REDIS_URL, decode_responses=True))
 
-embeddings = OpenAIEmbeddings(openai_api_key=OPENAI_API_KEY)
+# The constructor parameter is api_key; openai_api_key is only the field name
+# behind it, and passing that spelling confuses type checkers.
+embeddings = OpenAIEmbeddings(api_key=OPENAI_API_KEY)
 
 vectorstore = Chroma(
     collection_name="documents",
@@ -92,7 +97,7 @@ vectorstore = Chroma(
 llm = ChatOpenAI(
     model="gpt-4o",
     temperature=0,
-    openai_api_key=OPENAI_API_KEY,
+    api_key=OPENAI_API_KEY,
 )
 
 qa_chain = RetrievalQA.from_chain_type(
@@ -301,7 +306,7 @@ def chat(request: ChatRequest) -> ChatResponse:
 
 @app.get("/chat/{session_id}", response_model=List[ChatMessage])
 def chat_history(session_id: str) -> List[ChatMessage]:
-    raw = redis_client.lrange(_history_key(session_id), 0, -1)
+    raw = cast(List[str], redis_client.lrange(_history_key(session_id), 0, -1))
     return [ChatMessage(**json.loads(item)) for item in raw]
 
 
