@@ -1,0 +1,52 @@
+#!/bin/sh
+#
+# Refuse to commit credentials.
+#
+# GitHub's push protection is the backstop, but it only fires at push time, by
+# which point the secret is already in a commit. Catching it here means there is
+# nothing to rewrite afterwards.
+#
+# Enable with:  git config core.hooksPath .githooks
+# Bypass once:  git commit --no-verify   (do this only for a known false positive)
+
+fail=0
+
+# --- 1. Environment files should never be tracked -------------------------
+env_files=$(git diff --cached --name-only --diff-filter=AM | grep -E '(^|/)\.env($|\.)' || true)
+if [ -n "$env_files" ]; then
+  echo "BLOCKED: environment file staged:"
+  echo "$env_files" | sed 's/^/    /'
+  echo "    These hold real credentials. Keep them gitignored."
+  echo "    Unstage with: git restore --staged <file>"
+  fail=1
+fi
+
+# --- 2. Credential-shaped strings in staged content -----------------------
+# Checked against the staged diff rather than the working tree, so it sees
+# exactly what the commit would contain.
+#
+# Patterns, in order: OpenAI, Anthropic, AWS access key, GitHub token,
+# Slack token, Google API key, private key blocks.
+# Braces are unescaped because grep -E is ERE; escaping them here would make
+# the quantifiers literal and silently match nothing.
+patterns='sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+
+hits=$(git diff --cached -U0 | grep -n '^+' | grep -vE '^[0-9]+:\+\+\+' | grep -E "$patterns" || true)
+if [ -n "$hits" ]; then
+  echo "BLOCKED: credential-shaped string in staged changes:"
+  echo "$hits" | cut -c1-120 | sed 's/^/    /'
+  echo ""
+  echo "    If this is real, DO NOT just unstage it -- rotate the key as well if"
+  echo "    it has ever been pushed or shared."
+  echo "    If it is a placeholder or a documented example pattern:"
+  echo "        git commit --no-verify"
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "Commit aborted."
+  exit 1
+fi
+
+exit 0
